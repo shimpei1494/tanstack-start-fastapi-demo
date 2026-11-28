@@ -2,7 +2,7 @@
 
 TODOの保存と、外部モデルへ接続しないダミーAIを担当する。認証のないローカル・単一利用者向けのデモである。
 
-Python 3.13、uvを用意し、リポジトリのComposeでPostgreSQLを起動してから実行する。
+Python 3.14、uvを用意し、リポジトリのComposeでPostgreSQLを起動してから実行する。
 
 ```sh
 cd services/api

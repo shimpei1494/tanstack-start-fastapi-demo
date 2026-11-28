@@ -31,7 +31,7 @@ AIは入力検証後に同じ固定候補・固定返答を返すfixtureです�
 
 ## ローカル開発
 
-Node.js 26系、uv、Python 3.13〜3.14、Dockerが必要です。依存はnpmとuvのlockfileで固定しています。
+Node.js 26系、uv、Python 3.14、Dockerが必要です。依存はnpmとuvのlockfileで固定しています。バージョンは `.nvmrc` と `services/api/.python-version` を正とし、CIもこれを読みます（uvは `.python-version` に従ってPythonを自動取得します）。
 
 ```sh
 npm ci
@@ -81,7 +81,7 @@ uv run --directory services/api pytest
 | ジョブ             | 内容                                                                                    |
 | ------------------ | --------------------------------------------------------------------------------------- |
 | Web                | Oxlint（型検査込み）、型検出の自己検証、oxfmt、Vitest、ビルド、クライアント境界チェック |
-| API                | Python 3.13 / 3.14 でRuff（lint・format）、ty、pytest                                   |
+| API                | Python 3.14 でRuff（lint・format）、ty、pytest                                   |
 | API contract drift | OpenAPIと生成型を再生成し、コミット済みのものと差分がないか確認                         |
 | E2E                | Composeでイメージをビルドして起動し、本番ビルドに対してPlaywrightを実行                 |
 | AWS runtime image  | `infra/runtime/Dockerfile.api` のビルド確認                                             |

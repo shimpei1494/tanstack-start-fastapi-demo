@@ -20,7 +20,7 @@
 | Oxfmt / Vitest                 | 0.73.0 / 5.0.5                                        |
 | Vite / Nitro                   | 8.3.4 / 3.0.260903-beta                               |
 | OpenAPI型生成                  | openapi-typescript 7.13.0、専用環境のTypeScript 5.9.3 |
-| Python / FastAPI               | Python 3.13〜3.14、FastAPI 0.143.3                    |
+| Python / FastAPI               | Python 3.14、FastAPI 0.143.3                          |
 
 ### TypeScript 7と型生成を分離する
 

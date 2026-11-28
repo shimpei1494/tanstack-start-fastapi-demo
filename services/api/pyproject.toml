@@ -2,7 +2,7 @@
 name = "demo-api"
 version = "0.1.0"
 description = "Small FastAPI backend for the TanStack Start demo"
-requires-python = ">=3.13,<3.15"
+requires-python = ">=3.14,<3.15"
 dependencies = [
     "ag-ui-protocol==1.0.0",
     "alembic==1.20.0",
@@ -45,7 +45,7 @@ incompatible-mutable-override = "ignore"
 incompatible-attribute-override = "ignore"
 
 [tool.ruff]
-target-version = "py313"
+target-version = "py314"
 line-length = 100
 
 [tool.ruff.lint]
