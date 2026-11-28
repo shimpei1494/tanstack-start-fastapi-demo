@@ -57,7 +57,7 @@ TanStack Startでは、必要な処理をServer Functionsとして定義し、�
 | APIの型 | openapi-typescriptで生成し、openapi-fetchで利用する | 第一候補 |
 | チャットUIと配信形式 | TanStack AIの@tanstack/ai-reactと@tanstack/ai、AG-UIの基本イベント。必要なら@tanstack/ai-clientも追加する | 初期導入。RCの互換性と配信を初期検証 |
 | 認証 | 初期は未導入。後からアプリ内認証を加える場合はBetter Authを第一候補にする | 追加時の候補 |
-| JSとPythonの依存管理 | Node.js 24系、npm workspaces、Pythonとuv。Pythonの品質確認はpytestとRuff等 | 共通方針 |
+| JSとPythonの依存管理 | Node.js 26系、npm workspaces、Pythonとuv。Pythonの品質確認はpytestとRuff等 | 共通方針 |
 
 Jotaiは共有するUI状態に限定し、フォーム値はフォームライブラリ、一覧と取得状態はQuery、絞り込みはURLで扱う。SSRではProviderでストアを分離する。認証を追加しても、認証の正本をJotaiに置かない。
 

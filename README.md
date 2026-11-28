@@ -31,7 +31,7 @@ AIは入力検証後に同じ固定候補・固定返答を返すfixtureです�
 
 ## ローカル開発
 
-Node.js 24系、uv、Python 3.13〜3.14、Dockerが必要です。依存はnpmとuvのlockfileで固定しています。
+Node.js 26系、uv、Python 3.13〜3.14、Dockerが必要です。依存はnpmとuvのlockfileで固定しています。
 
 ```sh
 npm ci
