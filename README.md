@@ -81,7 +81,7 @@ uv run --directory services/api pytest
 | ジョブ             | 内容                                                                                    |
 | ------------------ | --------------------------------------------------------------------------------------- |
 | Web                | Oxlint（型検査込み）、型検出の自己検証、oxfmt、Vitest、ビルド、クライアント境界チェック |
-| API                | Python 3.14 でRuff（lint・format）、ty、pytest                                   |
+| API                | Python 3.14 でRuff（lint・format）、ty、pytest                                          |
 | API contract drift | OpenAPIと生成型を再生成し、コミット済みのものと差分がないか確認                         |
 | E2E                | Composeでイメージをビルドして起動し、本番ビルドに対してPlaywrightを実行                 |
 | AWS runtime image  | `infra/runtime/Dockerfile.api` のビルド確認                                             |
