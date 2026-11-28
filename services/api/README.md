@@ -42,6 +42,7 @@ initが与えるのはDB接続・public schema使用・現在と今後の管理�
 uv run pytest
 uv run ruff check .
 uv run ruff format --check .
+uv run ty check
 uv run export-openapi
 ```
 

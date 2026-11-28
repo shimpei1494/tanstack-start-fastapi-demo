@@ -29,7 +29,9 @@ def test_crud_filter_and_persistence(client, app):
     assert client.get("/todos?completed=false").json() == []
     # A fresh session reads committed data, rather than API-local cached state.
     with Session(app.state.engine) as session:
-        assert session.get(Todo, todo["id"]).title == "資料を共有する"
+        stored = session.get(Todo, todo["id"])
+        assert stored is not None
+        assert stored.title == "資料を共有する"
     assert client.delete(path).status_code == 204
     assert client.get("/todos").json() == []
     assert client.delete(path).status_code == 404
