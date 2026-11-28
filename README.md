@@ -69,8 +69,24 @@ npm test                     # AG-UI、SSE、UTF-8分割、順序、終端、停
 npm run build
 npm run check:boundary       # public配信物にサーバー設定が混入していないか
 uv run --directory services/api ruff check .
+uv run --directory services/api ruff format --check .
+uv run --directory services/api ty check   # Python型チェック（Astral ty、プレビュー版を固定）
 uv run --directory services/api pytest
 ```
+
+### CI
+
+[GitHub Actions](.github/workflows/ci.yml) がpushとPRごとに上記を実行します。ジョブは次のとおりです。
+
+| ジョブ             | 内容                                                                                    |
+| ------------------ | --------------------------------------------------------------------------------------- |
+| Web                | Oxlint（型検査込み）、型検出の自己検証、oxfmt、Vitest、ビルド、クライアント境界チェック |
+| API                | Python 3.13 / 3.14 でRuff（lint・format）、ty、pytest                                   |
+| API contract drift | OpenAPIと生成型を再生成し、コミット済みのものと差分がないか確認                         |
+| E2E                | Composeでイメージをビルドして起動し、本番ビルドに対してPlaywrightを実行                 |
+| AWS runtime image  | `infra/runtime/Dockerfile.api` のビルド確認                                             |
+
+tyはまだ安定版ではないため `services/api/pyproject.toml` で版を固定し、警告もエラー扱いにしています。更新時は版を上げて `ty check` の結果を確認してください。Actionsはコミットハッシュで固定し、Dependabotが週次で更新PRを作ります。
 
 APIとDBを起動した状態で、ブラウザの主要フローを確認できます。
 

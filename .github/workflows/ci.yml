@@ -1,0 +1,148 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NODE_VERSION: "24"
+  UV_VERSION: "0.12.2"
+
+jobs:
+  web:
+    name: Web (lint, types, test, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Lint and type-check (Oxlint + TypeScript)
+        run: npm run lint
+      - name: Verify the type check detects errors
+        run: npm run verify:typecheck
+      - name: Format check
+        run: npm run format:check
+      - name: Unit tests
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Client bundle boundary check
+        run: npm run check:boundary
+
+  api:
+    name: API (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.13", "3.14"]
+    defaults:
+      run:
+        working-directory: services/api
+    env:
+      UV_PYTHON: ${{ matrix.python-version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: services/api/uv.lock
+      - run: uv sync --frozen
+      - name: Lint (Ruff)
+        run: uv run --frozen ruff check .
+      - name: Format check (Ruff)
+        run: uv run --frozen ruff format --check .
+      - name: Type check (ty)
+        run: uv run --frozen ty check
+      - name: Tests
+        run: uv run --frozen pytest
+
+  contract:
+    name: API contract drift
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            tooling/api-codegen/package-lock.json
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: services/api/uv.lock
+      - name: Export OpenAPI schema
+        run: uv run --frozen --directory services/api export-openapi
+      - name: Regenerate TypeScript types
+        run: |
+          npm run setup:codegen
+          npm run generate:api
+      - name: Fail if committed contract is stale
+        run: |
+          if ! git diff --exit-code -- services/api/openapi.json packages/api-contract/src/generated.ts; then
+            echo "::error::OpenAPI schema or generated types are out of date. Run: uv run --directory services/api export-openapi && npm run generate:api"
+            exit 1
+          fi
+
+  e2e:
+    name: E2E (Docker Compose + Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    needs: [web, api]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Build images and start the stack
+        run: docker compose up --build --detach --wait --wait-timeout 180
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+      - name: Run Playwright against the production build
+        run: npm run test:e2e
+        env:
+          E2E_EXTERNAL_SERVER: "1"
+      - name: Show service logs
+        if: failure()
+        run: docker compose logs --no-color
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+      - name: Stop the stack
+        if: always()
+        run: docker compose down --volumes
+
+  aws-runtime-image:
+    name: AWS runtime image build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build infra/runtime/Dockerfile.api
+        run: docker build --file infra/runtime/Dockerfile.api --tag demo-api-aws:ci .

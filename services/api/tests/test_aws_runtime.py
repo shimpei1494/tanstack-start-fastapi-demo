@@ -6,6 +6,7 @@ from unittest.mock import MagicMock
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.engine import make_url
+from sqlalchemy.pool import QueuePool
 
 from demo_api import aws_runtime, db
 from demo_api.main import create_app
@@ -38,6 +39,7 @@ def test_database_environment_preserves_password_and_tls(aws_environment):
     assert url.query == {"sslmode": "verify-full", "sslrootcert": "/opt/rds/global-bundle.pem"}
     engine = db.make_engine(url)
     try:
+        assert isinstance(engine.pool, QueuePool)
         assert engine.pool.size() == 2
         assert engine.pool._max_overflow == 1
     finally:
@@ -81,7 +83,7 @@ class FakeSecrets:
     exceptions = SimpleNamespace(ResourceNotFoundException=MissingVersion)
 
     def __init__(self):
-        self.value = None
+        self.value: str | None = None
         self.writes = 0
 
     def get_secret_value(self, **kwargs):
@@ -112,8 +114,10 @@ def test_init_reuses_secret_and_grants_only_application_permissions(aws_environm
     connect = MagicMock(return_value=connection)
     monkeypatch.setattr(aws_runtime.psycopg, "connect", connect)
     aws_runtime.initialize()
+    assert client.value is not None
     first_password = json.loads(client.value)["password"]
     aws_runtime.initialize()
+    assert client.value is not None
     assert json.loads(client.value)["password"] == first_password
     assert client.writes == 1
     assert connect.call_args.kwargs["user"] == "admin"

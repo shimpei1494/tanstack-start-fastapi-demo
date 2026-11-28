@@ -30,6 +30,20 @@ packages = ["src/demo_api"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
+[tool.ty.terminal]
+# Fail on warnings too, so the check stays strict as ty adds new rules.
+error-on-warning = true
+
+[[tool.ty.overrides]]
+# DemoRunAgentInput deliberately narrows the AG-UI SDK model's fields to the
+# supported text-only subset. Pydantic validates on assignment boundaries, so
+# the Liskov-style override checks are not meaningful for these models.
+include = ["src/demo_api/schemas.py"]
+
+[tool.ty.overrides.rules]
+incompatible-mutable-override = "ignore"
+incompatible-attribute-override = "ignore"
+
 [tool.ruff]
 target-version = "py313"
 line-length = 100
@@ -42,4 +56,7 @@ dev = [
     "httpx==0.28.1",
     "pytest==9.1.1",
     "ruff==0.17.1",
+    "ty==0.0.112",
+    # Type-check and test the optional AWS runtime path without a separate sync flag.
+    "demo-api[aws]",
 ]

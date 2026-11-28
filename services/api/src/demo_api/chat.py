@@ -1,6 +1,6 @@
 import asyncio
 import logging
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from uuid import uuid4
 
 from ag_ui.core import (
@@ -21,7 +21,7 @@ from demo_api.schemas import DemoRunAgentInput
 logger = logging.getLogger("uvicorn.error")
 
 
-async def stream_events(input_data: DemoRunAgentInput) -> AsyncIterator[BaseEvent]:
+async def stream_events(input_data: DemoRunAgentInput) -> AsyncGenerator[BaseEvent]:
     """Cooperative generator: disconnect cancellation stops work at the next await.
 
     The final log is also an integration-test observation point. No chat history
